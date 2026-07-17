@@ -1,0 +1,18 @@
+watchdog>=3.0.0
+pyyaml>=6.0
+
+# Step 2: text extraction
+charset-normalizer>=3.0.0
+striprtf>=0.0.26
+python-docx>=1.0.0
+pymupdf>=1.24.0
+pytesseract>=0.3.10
+pillow>=10.0.0
+
+# Step 3: embedding-based classification
+sentence-transformers>=2.7.0
+numpy>=1.26.0
+
+# Step 4: desktop app backend
+fastapi>=0.110.0
+uvicorn[standard]>=0.29.0

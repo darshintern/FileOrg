@@ -1,0 +1,21 @@
+# Copy to categories.yaml (or point taxonomy_file at this file) and edit
+# freely -- ClassifierService hot-reloads this file automatically while
+# running, no restart needed.
+#
+# Each category needs: name, path (relative folder the file-mover will use
+# in Step 4), description (what belongs here, in plain language -- this is
+# what gets embedded), and optional keywords (appended to the description
+# before embedding, for an extra nudge).
+
+categories:
+  - name: Invoices
+    path: Finance/Invoices
+    description: Bills, receipts, and payment confirmations from vendors
+    keywords: [invoice, receipt, amount due, payment]
+  - name: Contracts
+    path: Legal/Contracts
+    description: Signed agreements, NDAs, terms of service documents
+  - name: Resumes
+    path: HR/Resumes
+    description: Job applicant resumes and CVs
+    keywords: [resume, curriculum vitae, work experience, education]

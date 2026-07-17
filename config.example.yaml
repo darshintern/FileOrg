@@ -1,0 +1,73 @@
+# Copy to config.yaml and adjust. Any key you omit falls back to its default
+# (see README.md for the full list).
+
+watch_paths:
+  - "~/Documents/Inbox"
+
+recursive: true
+debounce_seconds: 2.0
+
+allowed_extensions:
+  - ".txt"
+  - ".md"
+  - ".rtf"
+  - ".doc"
+  - ".docx"
+  - ".odt"
+  - ".pdf"
+
+ignored_patterns:
+  - "*.tmp"
+  - "*.crdownload"
+  - "*.part"
+  - "~$*.doc*"
+  - ".DS_Store"
+  - "Thumbs.db"
+
+max_file_size_mb: 200
+
+# Omit to use the OS default app-data directory (see README.md).
+# state_file: "~/Library/Application Support/FileOrganizer/watcher_state.json"
+
+log_level: "INFO"
+
+# -- Step 2: text extraction --
+ocr_confidence_threshold: 60.0
+max_ocr_pages: 50
+subprocess_timeout_seconds: 60.0
+pdf_min_chars_per_page: 50.0
+# extraction_workers: 8   # omit to default to CPU count
+
+# Omit to use the OS default app-data directory (see README.md).
+# extraction_cache_file: "~/Library/Application Support/FileOrganizer/extraction_cache.json"
+extraction_cache_max_entries: 500   # each entry holds a file's full extracted text -- kept bounded (LRU)
+
+# -- Step 3: classification --
+# Omit to default to "categories.yaml" next to this file's working directory.
+# taxonomy_file: "categories.yaml"
+taxonomy_reload_interval_seconds: 2.0
+embedding_model_name: "all-MiniLM-L6-v2"
+classification_text_chars: 1200
+min_classification_text_length: 20
+
+# These three are recalibrated from the spec's literal defaults (0.75/0.05/0.35)
+# to match all-MiniLM-L6-v2's actual score distribution against short,
+# abstract category descriptions -- see README.md "Threshold calibration".
+# Re-tune against your own documents and categories; don't assume these transfer.
+auto_file_threshold: 0.35
+close_call_margin: 0.05
+uncategorized_floor: 0.15
+centroid_drift_weight: 0.10
+max_corrections_per_category: 200   # older corrections' influence on the centroid is mathematically negligible past this
+
+# Omit to use the OS default app-data directory (see README.md).
+# corrections_db_file: "~/Library/Application Support/FileOrganizer/corrections.sqlite3"
+
+# -- Step 4: file moving --
+# Omit to default to an "Organized" folder next to the first watch_paths entry.
+# organized_root: "~/Documents/Organized"
+review_staging_folder_name: "_Needs Review"   # subfolder of organized_root for anything awaiting review
+duplicate_file_behavior: "skip"               # "skip" (leave source in place, log it) | "delete_source"
+lock_retry_attempts: 5
+lock_retry_delay_seconds: 0.5
+force_copy_verify: false   # set true for network drives that sometimes lie about atomic rename support

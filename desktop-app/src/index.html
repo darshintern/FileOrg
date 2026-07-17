@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>File Organizer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Boot / error screen: shown until the backend reports it's ready -->
+  <div id="boot-screen">
+    <div id="boot-loading">
+      <div class="spinner"></div>
+      <p id="boot-message">Starting File Organizer&hellip;</p>
+    </div>
+    <div id="boot-error" class="hidden">
+      <h2>File Organizer couldn't start</h2>
+      <p id="boot-error-message" class="muted"></p>
+      <div class="row" style="justify-content:center">
+        <button class="primary" id="retry-backend-btn">Retry</button>
+        <button id="toggle-logs-btn">View logs</button>
+      </div>
+      <div id="boot-logs" class="hidden"></div>
+    </div>
+  </div>
+
+  <!-- Onboarding flow -->
+  <div id="onboarding-screen" class="hidden"></div>
+
+  <!-- Main app -->
+  <div id="app" class="hidden">
+    <div id="sidebar">
+      <div class="brand">🗂 File Organizer</div>
+      <div class="nav-item" data-view="dashboard" role="button" tabindex="0">
+        <span>Dashboard</span>
+      </div>
+      <div class="nav-item" data-view="review" role="button" tabindex="0">
+        <span>Review Queue</span>
+        <span class="badge hidden" id="review-badge">0</span>
+      </div>
+      <div class="nav-item" data-view="files" role="button" tabindex="0">
+        <span>Files</span>
+      </div>
+      <div class="nav-item" data-view="projects" role="button" tabindex="0">
+        <span>Projects</span>
+      </div>
+      <div class="nav-item" data-view="settings" role="button" tabindex="0">
+        <span>Categories &amp; Settings</span>
+      </div>
+    </div>
+    <div id="main-content">
+      <div id="view-dashboard" class="view"></div>
+      <div id="view-review" class="view hidden"></div>
+      <div id="view-files" class="view hidden"></div>
+      <div id="view-projects" class="view hidden"></div>
+      <div id="view-settings" class="view hidden"></div>
+    </div>
+  </div>
+
+  <!-- DEV/QA ONLY: lets this page be visually tested in a plain browser
+       against a real running backend, since window.__TAURI__ doesn't exist
+       outside an actual Tauri webview. Only activates with ?preview=PORT in
+       the URL, which the packaged app will never have. Safe to leave in. -->
+  <script>
+    (function () {
+      const params = new URLSearchParams(location.search);
+      const port = params.get("preview");
+      if (!port) return;
+      window.__TAURI__ = {
+        core: {
+          invoke: async (cmd, args) => {
+            if (cmd === "get_backend_status") {
+              if (params.get("simulate") === "gave_up") return { status: "gave_up", port: null };
+              return { status: "running", port: Number(port) };
+            }
+            if (cmd === "get_backend_logs") return ["(preview mode -- no real sidecar logs)"];
+            if (cmd === "pick_folder") return params.get("folder") || "/tmp/preview-watch";
+            if (cmd === "retry_backend") return null;
+            if (cmd === "show_main_window") return null;
+            console.warn("preview shim: unhandled invoke", cmd, args);
+            return null;
+          },
+        },
+        event: {
+          listen: async () => () => {},
+        },
+      };
+    })();
+  </script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

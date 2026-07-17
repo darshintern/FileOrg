@@ -1,0 +1,8 @@
+#!/bin/bash
+# DEV-ONLY placeholder sidecar: runs the real Python backend from the repo's
+# venv so `cargo tauri dev` has something real to talk to. The packaging
+# step (packaging/build_backend.sh) replaces this exact file with a
+# production forwarding script -- see that script's comments.
+set -e
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)"
+exec "$REPO_ROOT/.venv/bin/python" "$REPO_ROOT/api.py"
